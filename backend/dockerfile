@@ -1,0 +1,8 @@
+FROM node:20-alpine 
+WORKDIR  /
+COPY package.json  ./
+#installing the dependencies 
+RUN npm i
+COPY . .
+#after the image is built , now to run the image 
+CMD [ "node", "index.js" ]

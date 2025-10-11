@@ -10,8 +10,13 @@ import { auth } from '../../firebase.js'
 import axios from 'axios'
 import { BACKEND_URL } from '../App.jsx'
 import toast from 'react-hot-toast'
+import { useDispatch } from 'react-redux'
+import { setuserData } from '../redux/userSlice.jsx'
 
 function Signin() {
+    const dispatch=useDispatch()
+
+        const[err,setErr]=useState("")
       const navigate= useNavigate()
     const [signup, setSignup]= useState({
        
@@ -31,19 +36,18 @@ function Signin() {
       const [bg, setbg]= useState("user")
      const handleGoogleAuth=async()=>{
         try{
-           if(!signup.mobile){
-            return alert("mobile number is required")
-           }
             const provider = new GoogleAuthProvider()
             const result = await signInWithPopup(auth,provider)
             const data= await axios.post(`${BACKEND_URL}/api/auth/google-auth`, {
-                fullName:result.user.displayName,
-                mobile:signup.mobile,
                 email:result.user.email,
-                role:bg
+                
+            }, {
+                withCredentials:true
             })
             if(data){
-                toast.success("registered successfully")
+                dispatch(setuserData((data.data.findUser)))
+                navigate("/")
+                toast.success("signed in successgfully ")
             }
         }
         catch(e){
@@ -54,26 +58,29 @@ function Signin() {
    
     const submitSignUp= async()=>{
         try{
-            const res = await axios.post(`${BACKEND_URL}/api/auth/signup`, {
-                fullName: signup.fullName,
+            console.log(signup.email,signup.password)
+            const res = await axios.post(`${BACKEND_URL}/api/auth/signin`, {
+               
                 email:signup.email,
                 password:signup.password,
-                mobile:signup.mobile,
-                role:bg
+               
             }, {withCredentials: true})
-            toast.success("user registered")
-            navigate("/signin")
+            dispatch(setuserData(res.data.user))
+            navigate("/")
+            toast.success("user loginned")
+            
 
         }
         catch(e){
-            toast.error("could not register")
+           
+            toast.error(e?.response?.data?.msg)
             console.log(`submit sign up ${e.message}`)
         }
     }
     const [showpassword, setShowpassword]= useState(false)
    
   return (
-    <div className='bg-orange-100 flex items-center justify-center h-screen w-screen'>
+    <div className='bg-[url("/image/auth.bg.jpg")]  bg-cover flex items-center justify-center h-screen w-screen'>
 
         <div className=' border border-white bg-white shadow-2xl w-1/4  p-5 '>
         <div className=' font-bold text-orange-500 text-xl '>
@@ -84,13 +91,13 @@ function Signin() {
         </div>
         <div className='flex flex-col my-2'>
             <p className='font-bold text-zinc-400'>Email</p>
-            <input  onChange={(e)=>{
+            <input required onChange={(e)=>{
                 changeSignUpInput(e)
             }} name='email' type="text" className='border  rounded border-zinc-200' />
         </div>
         <div className='flex flex-col my-2 relative '>
             <p className='font-bold text-zinc-400'>Password</p>
-            <input  onChange={(e)=>{
+            <input  required onChange={(e)=>{
                 changeSignUpInput(e)
             }} name='password' type={showpassword?"text":"password"} className='border  rounded border-zinc-200' />
             <div className='absolute right-2 top-7 '>
@@ -118,7 +125,7 @@ function Signin() {
         </div>
         <div className='mt-4 flex items-center justify-center'>
             <button onClick={handleGoogleAuth}  className='w-full  py-1 bg-white border border-zinc-300 rounded font-bold flex justify-center items-center gap-3'>
-                <p>Sign in with google </p>
+                <p>Sign in with Google </p>
                 <FcGoogle className='size-5'></FcGoogle>
             </button>
         </div>
@@ -127,6 +134,11 @@ function Signin() {
             <p onClick={()=>{
                 navigate("/signup")
             }} className='text-orange-500'>Sign up !</p>
+        </div>
+        <div onClick={()=>{
+            navigate("/reset-password")
+        }} className='flex items-center justify-center font-bold hover:text-orange-500 hover:cursor-pointer'>
+            Forgot Password ?
         </div>
     
         

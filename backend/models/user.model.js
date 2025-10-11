@@ -20,8 +20,11 @@ const userSchema = new mongoose.Schema({
     },
     role:{
         type : String,
-        enum:["user", "owner","deliveryBoy"],
+        enum:["user", "owner","delivery"],
         required:true
+    },
+    otp:{
+        type:String
     }
 
 }, {timestamps: true})

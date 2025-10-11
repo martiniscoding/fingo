@@ -6,7 +6,7 @@ export const generateToken = async(userId)=>{
     }, process.env.KEY, {
         expiresIn:"7d"
     })
-    console.log(`token is ${token}`)
+    
     return token
     
     }

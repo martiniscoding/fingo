@@ -10,8 +10,11 @@ import { auth } from '../../firebase.js'
 import axios from 'axios'
 import { BACKEND_URL } from '../App.jsx'
 import toast from 'react-hot-toast'
+import { ClipLoader } from "react-spinners";
 
 function Signup() {
+    const [err,Seterr]=useState("")
+    const [loading,setLaoding]= useState(false)
       const navigate= useNavigate()
     const [signup, setSignup]= useState({
         fullName:"",
@@ -33,6 +36,7 @@ function Signup() {
         try{
            if(!signup.mobile){
             return alert("mobile number is required")
+
            }
             const provider = new GoogleAuthProvider()
             const result = await signInWithPopup(auth,provider)
@@ -42,30 +46,39 @@ function Signup() {
                 email:result.user.email,
                 role:bg
             })
+
             if(data){
+                setLaoding(false)
                 toast.success("registered successfully")
+                navigate("/signin")
             }
         }
         catch(e){
-            console.log(`error is comming from handelgoogleauth ${e.message}`)
+            setLaoding(false)
+            toast.error(e.response?.data?.msg)
         }
 
     }
    
     const submitSignUp= async()=>{
         try{
+            setLaoding(true)
             const res = await axios.post(`${BACKEND_URL}/api/auth/signup`, {
+                
                 fullName: signup.fullName,
                 email:signup.email,
                 password:signup.password,
                 mobile:signup.mobile,
                 role:bg
             }, {withCredentials: true})
+            setLaoding(false)
             toast.success("user registered")
             navigate("/signin")
 
         }
         catch(e){
+            setLaoding(false)
+            Seterr(e?.response?.data?.msg)
             toast.error("could not register")
             console.log(`submit sign up ${e.message}`)
         }
@@ -73,9 +86,16 @@ function Signup() {
     const [showpassword, setShowpassword]= useState(false)
    
   return (
-    <div className='bg-orange-100 flex items-center justify-center h-screen w-screen'>
+    <div className='bg-[url("/image/auth.bg.jpg")]  bg-cover flex items-center justify-center h-screen w-screen '>
 
-        <div className=' border border-white bg-white shadow-2xl w-1/4  p-5 '>
+        <div className=' border border-white bg-white  w-1/4  p-5 relative shadow-2xl rounded'>
+        {
+            loading?(
+                <ClipLoader className='absolute top-70 left-50'></ClipLoader>
+            ):(
+                <div></div>
+            )
+        }
         <div className=' font-bold text-orange-500 text-xl '>
             Fingo
         </div>
@@ -139,12 +159,17 @@ function Signup() {
                 }} className={`${bg=="delivery"&&`bg-orange-500 text-white font-bold`} border-orange-500  border w-1/4 h-8 rounded flex items-center justify-center duration-500 text-orange-500 font-bold`} >delivery boy</div>
             </div>
         </div>
+        <div className='text-red-500 flex justify-center items-center'>
+            
+                {err}
+            
+        </div>
         <div className='mt-5 flex items-center justify-center'>
             <button onClick={submitSignUp} className='w-full rounded py-1 bg-orange-500 text-white font-bold'>Signup</button>
         </div>
         <div className='mt-4 flex items-center justify-center'>
             <button onClick={handleGoogleAuth}  className='w-full  py-1 bg-white border border-zinc-300 rounded font-bold flex justify-center items-center gap-3'>
-                <p>Sign up with google </p>
+                <p>Sign up with Google </p>
                 <FcGoogle className='size-5'></FcGoogle>
             </button>
         </div>
